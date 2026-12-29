@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صانع الريلز ثلاثية الأبعاد — شخصيات طينية متحركة</title>
+<style>
+  :root{--navy:#0b1e3a;--gold:#c9a227;--paper:#f7f4ef;--ink:#1a1a1a;--line:#e5dad5}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--paper);color:var(--ink);margin:0}
+  header{background:var(--navy);color:#fff;padding:28px 16px 22px;text-align:center}
+  header h1{margin:0;font-size:28px}
+  header p{margin:8px auto 0;color:#cfd8ea;max-width:600px;line-height:1.8}
+  .stars{color:var(--gold);letter-spacing:12px;font-size:12px;margin-top:14px}
+  main{max-width:820px;margin:auto;padding:18px 14px 30px}
+  section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(26,26,26,.05)}
+  h2{font-size:20px;margin:0 0 6px}
+  h2::before{content:"◆ ";color:var(--gold);font-size:13px;vertical-align:middle}
+  .hint{color:#666;font-size:14px;margin:0 0 10px;line-height:1.7}
+  label{display:block;font-size:14px;margin:12px 0 4px}
+  input,textarea,select{width:100%;padding:11px;border:1px solid #cfc8c0;border-radius:10px;font-size:16px;background:#fff}
+  textarea{min-height:110px;line-height:2}
+  button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:16px;cursor:pointer;margin-top:14px;width:100%}
+  button.gold{background:var(--gold);color:#1a1a1a;font-weight:bold}
+  button:disabled{opacity:.5;cursor:wait}
+  .scenes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+  .scene{border:2px solid var(--line);border-radius:12px;padding:14px;text-align:center;cursor:pointer;background:#fff;font-size:15px}
+  .scene.on{border-color:var(--gold);background:#fdf6e0;font-weight:bold}
+  canvas{width:100%;max-width:360px;aspect-ratio:9/16;display:block;margin:14px auto;background:var(--navy);border-radius:14px}
+  .status{text-align:center;color:#555;margin-top:10px;line-height:1.8}
+  a.dl{display:none;text-align:center;background:#128c4a;color:#fff;text-decoration:none;border-radius:10px;padding:13px;margin-top:12px;font-size:16px}
+  footer{text-align:center;color:#777;font-size:13px;padding:0 16px 26px;line-height:1.9}
+</style>
+</head>
+<body>
+<header>
+  <h1>صانع الريلز ثلاثية الأبعاد</h1>
+  <p>شخصيات طينية 3D من غير ملامح بتتحرك فعلًا قدام الكاميرا. اختار المشهد، ارفع الصوت، اكتب النص المشكّل، وصدّر ريلز عمودي من موبايلك.</p>
+  <div class="stars">✦✦✦✦✦</div>
+</header>
+<main>
+  <section>
+    <h2>اختار المشهد</h2>
+    <div class="scenes" id="scenes">
+      <div class="scene on" data-scene="dua">شاب يدعو في مسجد</div>
+      <div class="scene" data-scene="read">شاب يقرأ كتابًا</div>
+      <div class="scene" data-scene="walk">مشي في شارع ليلي</div>
+      <div class="scene" data-scene="father">أب وابنه</div>
+      <div class="scene" data-scene="girl">فتاة بخمار تقرأ</div>
+      <div class="scene" data-scene="talk">شابان يتحدثان</div>
+    </div>
+    <label>حركة الكاميرا</label>
+    <select id="cam"><option value="push">اقتراب هادئ</option><option value="orbit">دوران حول الشخصية</option><option value="still">ثابتة</option></select>
+  </section>
+
+  <section>
+    <h2>الصوت والنص المشكّل</h2>
+    <p class="hint">الصوت الأصلي بيتحط كامل. اكتب كل جملة في سطر، وبتتوزع بالتساوي على مدة الصوت. راجع التشكيل والنحو قبل الإنشاء.</p>
+    <label>ملف الصوت (MP3 أو M4A)</label>
+    <input id="audioFile" type="file" accept="audio/*">
+    <label>عنوان الريلز</label>
+    <input id="title" type="text" placeholder="الغيبة والنميمة">
+    <label>النص المشكّل، كل جملة في سطر</label>
+    <textarea id="lines" placeholder="لَا يَدْخُلُ الْجَنَّةَ نَمَّامٌ&#10;ذِكْرُكَ أَخَاكَ بِمَا يَكْرَهُ"></textarea>
+  </section>
+
+  <section>
+    <h2>المعاينة والإنشاء</h2>
+    <canvas id="cv" width="720" height="1280"></canvas>
+    <button id="previewBtn">معاينة بالصوت</button>
+    <button id="makeBtn" class="gold">إنشاء الفيديو وتنزيله</button>
+    <div class="status" id="status">اختار المشهد وارفع الصوت.</div>
+    <a class="dl" id="dl" download="reel-3d.webm">تنزيل الفيديو</a>
+  </section>
+</main>
+<footer>شخصيات طينية بلا ملامح، وزخارف إسلامية فقط. الصوت مبيخرجش من جهازك.</footer>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(720,1280);
+renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0b1e3a);
+scene.fog=new THREE.Fog(0x0b1e3a,14,30);
+const camera=new THREE.PerspectiveCamera(42,720/1280,0.1,100);
+camera.position.set(0,2.2,8.5);
+
+scene.add(new THREE.AmbientLight(0xfff2d9,0.75));
+const sun=new THREE.DirectionalLight(0xffe3a3,2.2);
+sun.position.set(4,7,5); sun.castShadow=true; scene.add(sun);
+const rim=new THREE.PointLight(0xc9a227,18,20); rim.position.set(-4,3,-3); scene.add(rim);
+
+const mat=(c,r=0.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0.02});
+const skin=mat(0xe8b48c,0.7);
+
+function capsule(r,len,color){
+  const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,14),mat(color));
+  m.castShadow=true; return m;
+}
+function person({robe=0x2e6f6a,cap=0xf3ead8,scale=1,khimar=null}={}){
+  const g=new THREE.Group();
+  const body=capsule(0.52,0.95,robe); body.position.y=1.15; g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.42,28,22),skin);
+  head.position.y=2.32; head.castShadow=true; g.add(head);
+  if(khimar){
+    const veil=new THREE.Mesh(new THREE.SphereGeometry(0.5,28,22,0,Math.PI*2,0,Math.PI*0.72),mat(khimar));
+    veil.position.y=2.36; g.add(veil);
+    const drape=new THREE.Mesh(new THREE.ConeGeometry(0.78,1.5,28,1,true),mat(khimar));
+    drape.position.y=1.72; g.add(drape);
+  }else if(cap){
+    const c=new THREE.Mesh(new THREE.SphereGeometry(0.44,28,16,0,Math.PI*2,0,Math.PI*0.45),mat(cap));
+    c.position.y=2.4; g.add(c);
+  }
+  const armL=new THREE.Group(), armR=new THREE.Group();
+  armL.position.set(-0.55,1.72,0); armR.position.set(0.55,1.72,0);
+  [armL,armR].forEach((a,i)=>{
+    const upper=capsule(0.16,0.55,robe); upper.position.y=-0.38; a.add(upper);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(0.17,18,14),skin);
+    hand.position.y=-0.85; a.add(hand);
+    a.rotation.z=(i?-1:1)*0.18; g.add(a);
+  });
+  const legL=capsule(0.19,0.55,robe), legR=capsule(0.19,0.55,robe);
+  legL.position.set(-0.24,0.42,0); legR.position.set(0.24,0.42,0);
+  g.add(legL,legR);
+  g.scale.setScalar(scale);
+  return {g,head,armL,armR,legL,legR,body};
+}
+function arch(x,z,color=0x14335f){
+  const g=new THREE.Group();
+  const shape=new THREE.Shape();
+  shape.moveTo(-0.9,0); shape.lineTo(-0.9,2.6);
+  shape.absarc(0,2.6,0.9,Math.PI,0,true);
+  shape.lineTo(0.9,0); shape.lineTo(0.55,0); shape.lineTo(0.55,2.6);
+  shape.absarc(0,2.6,0.55,0,Math.PI,false);
+  shape.lineTo(-0.55,0); shape.closePath();
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:0.35,bevelEnabled:false}),mat(color));
+  m.castShadow=true; g.add(m);
+  const trim=new THREE.Mesh(new THREE.TorusGeometry(0.72,0.045,10,40,Math.PI),mat(0xc9a227,0.4));
+  trim.position.set(0,2.6,0.4); g.add(trim);
+  g.position.set(x,0,z); return g;
+}
+function floor(color=0x10294d){
+  const f=new THREE.Mesh(new THREE.CircleGeometry(9,48),mat(color,0.95));
+  f.rotation.x=-Math.PI/2; f.receiveShadow=true; return f;
+}
+function book(color=0x8b1e24){
+  const g=new THREE.Group();
+  const cover=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.1,0.62),mat(color,0.6));
+  const pages=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.07,0.57),mat(0xf7f0dc,0.9));
+  pages.position.y=0.045; g.add(cover,pages); return g;
+}
+function particles(n=260){
+  const geo=new THREE.BufferGeometry(), pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){pos[i*3]=(Math.random()-0.5)*12;pos[i*3+1]=Math.random()*6;pos[i*3+2]=(Math.random()-0.5)*8}
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  return new THREE.Points(geo,new THREE.PointsMaterial({color:0xc9a227,size:0.045,transparent:true,opacity:0.8}));
+}
+
+let world=null, actors=[], currentScene='dua';
+function buildScene(name){
+  if(world)scene.remove(world);
+  world=new THREE.Group(); actors=[];
+  world.add(floor(name==='walk'?0x1a2333:0x10294d),particles());
+  if(name==='dua'||name==='read'||name==='girl'){
+    [-2.6,0,2.6].forEach(x=>world.add(arch(x,-2.6)));
+    const rug=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.05,3.2),mat(0x7a2430,0.95));
+    rug.position.set(0,0.03,0.4); world.add(rug);
+  }
+  if(name==='dua'){
+    const p=person({robe:0xf0e7d3}); p.g.position.y=-0.55; world.add(p.g); actors.push(p);
+  }else if(name==='read'){
+    const p=person({robe:0x2e6f6a}); world.add(p.g); actors.push(p);
+    const b=book(); b.position.set(0,1.35,0.72); b.rotation.x=-0.5; world.add(b); p.book=b;
+  }else if(name==='girl'){
+    const p=person({robe:0x33526b,khimar:0xe9dfc9,cap:null}); world.add(p.g); actors.push(p);
+    const b=book(0x33526b); b.position.set(0,1.35,0.78); b.rotation.x=-0.5; world.add(b); p.book=b;
+  }else if(name==='walk'){
+    for(let i=0;i<6;i++){const a=arch(i%2?3.4:-3.4,-2-i*2.4,0x1c2c47);world.add(a)}
+    const p=person({robe:0x44546e,cap:null}); world.add(p.g); actors.push(p);
+    const moon=new THREE.Mesh(new THREE.SphereGeometry(0.55,24,18),
+      new THREE.MeshBasicMaterial({color:0xf5eeda}));
+    moon.position.set(2.8,5.4,-9); world.add(moon);
+  }else if(name==='father'){
+    [-2.6,0,2.6].forEach(x=>world.add(arch(x,-2.8)));
+    const f=person({robe:0x5b6b3a}); f.g.position.x=-0.75; world.add(f.g); actors.push(f);
+    const c=person({robe:0xc9a227,scale:0.62}); c.g.position.x=0.75; world.add(c.g); actors.push(c);
+  }else if(name==='talk'){
+    [-2.6,0,2.6].forEach(x=>world.add(arch(x,-2.8)));
+    const a=person({robe:0x2e6f6a}); a.g.position.x=-0.95; a.g.rotation.y=0.5; world.add(a.g); actors.push(a);
+    const b=person({robe:0x7a4a2b,cap:null}); b.g.position.x=0.95; b.g.rotation.y=-0.5; world.add(b.g); actors.push(b);
+  }
+  scene.add(world);
+}
+buildScene('dua');
+
+document.querySelectorAll('.scene').forEach(el=>{
+  el.addEventListener('click',()=>{
+    document.querySelectorAll('.scene').forEach(e=>e.classList.remove('on'));
+    el.classList.add('on'); currentScene=el.dataset.scene; buildScene(currentScene);
+  });
+});
+
+function animateActors(t){
+  const s=Math.sin, p=actors[0];
+  if(currentScene==='dua'&&p){
+    const raise=0.5+0.5*s(t*0.9);
+    p.armL.rotation.x=-1.9+raise*0.25; p.armR.rotation.x=-1.9+raise*0.25;
+    p.armL.rotation.z=0.45; p.armR.rotation.z=-0.45;
+    p.head.rotation.x=0.28+0.06*s(t*0.9);
+    p.g.position.y=-0.55+0.03*s(t*1.8);
+  }else if((currentScene==='read'||currentScene==='girl')&&p){
+    p.armL.rotation.x=-1.05; p.armR.rotation.x=-1.05+0.12*s(t*1.4);
+    p.head.rotation.x=0.42+0.05*s(t*0.8);
+    if(p.book)p.book.rotation.z=0.05*s(t*1.4);
+  }else if(currentScene==='walk'&&p){
+    const w=s(t*4.2);
+    p.legL.rotation.x=w*0.65; p.legR.rotation.x=-w*0.65;
+    p.armL.rotation.x=-w*0.55; p.armR.rotation.x=w*0.55;
+    p.g.position.y=Math.abs(Math.cos(t*4.2))*0.09;
+    p.head.rotation.y=0.12*s(t*0.7);
+  }else if(currentScene==='father'&&actors.length===2){
+    const [f,c]=actors;
+    f.armR.rotation.x=-0.9+0.35*s(t*1.6);
+    f.head.rotation.x=0.3; c.head.rotation.x=-0.32+0.06*s(t*1.6);
+    c.armL.rotation.x=-0.5+0.2*s(t*2.2); c.armR.rotation.x=-0.5-0.2*s(t*2.2);
+  }else if(currentScene==='talk'&&actors.length===2){
+    const [a,b]=actors, turn=s(t*0.55)>0;
+    a.armR.rotation.x=turn?-1.0+0.4*s(t*3):-0.15;
+    b.armL.rotation.x=turn?-0.15:-1.0+0.4*s(t*3);
+    a.head.rotation.z=turn?0.06*s(t*3):0.14;
+    b.head.rotation.z=turn?-0.14:0.06*s(t*3);
+  }
+}
+function moveCamera(t,duration){
+  const mode=document.getElementById('cam').value;
+  const p=duration?Math.min(1,t/duration):(t%12)/12;
+  if(mode==='push'){camera.position.set(0,2.2-0.25*p,8.5-2.2*p)}
+  else if(mode==='orbit'){
+    const a=-0.55+1.1*p;
+    camera.position.set(Math.sin(a)*8,2.3,Math.cos(a)*8);
+  }else camera.position.set(0,2.2,8.5);
+  camera.lookAt(0,1.55,0);
+}
+
+// الصوت والنص
+let audioEl=null,audioURL=null,audioCtx=null,audioSrc=null;
+const statusEl=document.getElementById('status');
+const setStatus=t=>statusEl.textContent=t;
+document.getElementById('audioFile').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f)return;
+  if(audioURL)URL.revokeObjectURL(audioURL);
+  audioURL=URL.createObjectURL(f); audioEl=new Audio(audioURL); audioSrc=null;
+  audioEl.addEventListener('loadedmetadata',()=>setStatus('الصوت جاهز، مدته '+Math.round(audioEl.duration)+' ثانية.'));
+});
+const getLines=()=>document.getElementById('lines').value.split('\n').map(s=>s.trim()).filter(Boolean);
+function sceneAt(t,duration,count){if(!count||!duration)return 0;return Math.min(count-1,Math.floor(t/duration*count))}
+function wrap(text,max){
+  const words=text.split(/\s+/),out=[];let line='';
+  words.forEach(w=>{const test=line?line+' '+w:w;
+    if(ctx.measureText(test).width>max&&line){out.push(line);line=w}else line=test});
+  if(line)out.push(line); return out;
+}
+function drawOverlay(t,duration){
+  ctx.drawImage(renderer.domElement,0,0,720,1280);
+  const grad=ctx.createLinearGradient(0,0,0,420);
+  grad.addColorStop(0,'rgba(11,30,58,0.85)');grad.addColorStop(1,'rgba(11,30,58,0)');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,720,420);
+  ctx.textAlign='center';ctx.direction='rtl';
+  const title=document.getElementById('title').value.trim();
+  if(title){ctx.font='bold 40px system-ui,Tahoma,sans-serif';ctx.fillStyle='#c9a227';ctx.fillText(title,360,76)}
+  const lines=getLines();
+  if(lines.length){
+    ctx.font='bold 54px system-ui,Tahoma,sans-serif';ctx.fillStyle='#ffffff';
+    ctx.shadowColor='rgba(0,0,0,0.75)';ctx.shadowBlur=14;
+    wrap(lines[sceneAt(t,duration,lines.length)],600)
+      .forEach((l,i)=>ctx.fillText(l,360,190+i*80));
+    ctx.shadowBlur=0;
+  }
+}
+let startTime=performance.now(), playing=false;
+function frame(){
+  const t=playing&&audioEl?audioEl.currentTime:(performance.now()-startTime)/1000;
+  const duration=audioEl&&audioEl.duration?audioEl.duration:0;
+  animateActors(t); moveCamera(t,duration);
+  renderer.render(scene,camera); drawOverlay(t,duration);
+  requestAnimationFrame(frame);
+}
+frame();
+
+function ready(){
+  if(!audioEl){setStatus('ارفع ملف الصوت الأول.');return false}
+  if(!audioEl.duration){setStatus('استنى الصوت يتحمل ثانية وجرب تاني.');return false}
+  return true;
+}
+function play(onDone){
+  playing=true; audioEl.currentTime=0;
+  audioEl.onended=()=>{playing=false; if(onDone)onDone()};
+  audioEl.play();
+}
+document.getElementById('previewBtn').addEventListener('click',()=>{
+  if(!ready())return;
+  setStatus('المعاينة شغالة...');
+  play(()=>setStatus('خلصت المعاينة. لو تمام اضغط إنشاء الفيديو.'));
+});
+document.getElementById('makeBtn').addEventListener('click',()=>{
+  if(!ready())return;
+  if(!cv.captureStream||typeof MediaRecorder==='undefined'){
+    setStatus('المتصفح ده مش بيدعم إنشاء الفيديو. جرب Chrome.');return;
+  }
+  const btn=document.getElementById('makeBtn'); btn.disabled=true;
+  document.getElementById('dl').style.display='none';
+  const stream=cv.captureStream(30);
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(!audioSrc){
+    audioSrc=audioCtx.createMediaElementSource(audioEl);
+    audioSrc.connect(audioCtx.destination);
+  }
+  const dest=audioCtx.createMediaStreamDestination();
+  audioSrc.connect(dest);
+  dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
+  const mime=['video/mp4','video/webm;codecs=vp9,opus','video/webm']
+    .find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000}:undefined);
+  const chunks=[];
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{
+    btn.disabled=false;
+    const type=mime||'video/webm', blob=new Blob(chunks,{type});
+    const a=document.getElementById('dl');
+    a.href=URL.createObjectURL(blob);
+    a.download='reel-3d.'+(type.includes('mp4')?'mp4':'webm');
+    a.style.display='block';
+    setStatus('الفيديو جاهز، حجمه '+(blob.size/1048576).toFixed(1)+' ميجا.'
+      +(type.includes('webm')?' تنبيه: الصيغة WebM وإنستجرام ممكن ما يقبلهاش، جرب Chrome عشان MP4.':' نزّله من الزر الأخضر.'));
+  };
+  setStatus('بيتعمل الفيديو دلوقتي، هياخد نفس مدة الصوت...');
+  rec.start(500);
+  play(()=>setTimeout(()=>rec.stop(),300));
+});
+</script>
+</body>
+</html>
